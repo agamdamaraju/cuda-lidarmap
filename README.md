@@ -1,28 +1,48 @@
 ## Part 1: KITTI Odometry and Pose Foundations
 
-Part 1 establishes the transformation and coordinate-system foundation
-for multi-frame LiDAR reconstruction.
+Part 1 establishes the transformation and coordinate-system foundation for multi-frame LiDAR reconstruction.
 
-The implementation:
+### Features
 
 - Loads KITTI odometry ground-truth poses
-- Converts 3×4 matrices into 4×4 homogeneous transformations
+- Converts `3 × 4` pose matrices into `4 × 4` homogeneous transformations
 - Extracts translation and rotation components
-- Validates rotation orthonormality and determinant
-- Computes relative transforms between frames
-- Measures trajectory displacement and total traveled distance
-- Compares pose count against the number of Velodyne frames
+- Validates rotation-matrix orthonormality and determinant
+- Computes relative transforms between consecutive frames
+- Measures frame-to-frame displacement and total traveled distance
+- Compares the number of poses against the number of Velodyne scans
 - Visualizes the ground-truth vehicle trajectory
 
-### Outputs
+### Results
+
+For KITTI odometry sequence `00`:
+
+- **Loaded poses:** 4,541
+- **Velodyne frames:** 4,541
+- **Pose-to-LiDAR count match:** Yes
+- **Total traveled distance:** 3,724.187 m
+
+#### First 100 Frames
+
+![KITTI Sequence 00 trajectory for the first 100 frames](results/trajectory_00_first_100.png)
+
+#### Full Sequence Trajectory
+
+![KITTI Sequence 00 full ground-truth trajectory](results/trajectory_00_full.png)
+
+### Generated Files
 
 - `results/trajectory_00_first_100.png`
 - `results/trajectory_00_full.png`
 - `results/pose_summary_00.txt`
 
-The trajectory is shown in the camera x-z plane because KITTI's camera
-coordinate convention uses x for rightward motion, y for downward motion,
-and z for forward motion.
+The trajectory is plotted in the camera `x-z` plane because KITTI's camera coordinate convention uses:
+
+- **x:** right
+- **y:** down
+- **z:** forward
+
+Using `x` horizontally and `z` vertically therefore provides a top-down view of the vehicle's motion through the sequence.
 
 ## Part 2: LiDAR Loading and Inspection
 
