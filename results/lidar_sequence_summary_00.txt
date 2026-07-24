@@ -1,0 +1,21 @@
+KITTI sequence: 00
+Total LiDAR frames: 4541
+Total poses: 4541
+Selected frames: 100
+First selected frame: 0
+Last selected frame: 99
+
+Region of interest:
+x_min: 0.0
+x_max: 50.0
+y_min: -25.0
+y_max: 25.0
+z_min: -3.0
+z_max: 3.0
+
+Point statistics:
+Mean raw points per frame: 121310.91
+Mean filtered points per frame: 60823.00
+Mean ROI retention: 50.15%
+Minimum ROI retention: 47.39%
+Maximum ROI retention: 54.55%
