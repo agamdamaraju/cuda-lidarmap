@@ -42,4 +42,95 @@ def plot_lidar_bev(points, output_path, title, point_size = 0.3):
     figure.savefig(output_path, dpi=200)
     plt.close(figure)
 
-    print(f"Saved LiDAR BEV: {output_path}")
+    print(f"Saved LiDAR BEV: {output_path}") 
+
+def _sample_points_for_plot(points, maximum_points, random_seed=42):
+    """
+    Randomly sample a point cloud when it is too large to plot.
+    """
+    if maximum_points <= 0:
+        raise ValueError("maximum_points must be greater than zero.")
+
+    if points.shape[0] <= maximum_points: return points
+
+    random_generator = np.random.default_rng(random_seed)
+    selected_indices = random_generator.choice(points.shape[0], size=maximum_points, replace=False)
+
+    return points[selected_indices]
+
+def plot_world_bev(points_world, output_path, title, maximum_points = 300_000):
+    """
+    Save a top-down visualization of a world-frame reconstruction.
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    points_world = np.asarray(points_world)
+
+    if points_world.ndim != 2 or points_world.shape[1] != 4:
+        raise ValueError(f"points_world must have shape (N, 4), but received {points_world.shape}.")
+
+    if points_world.shape[0] == 0:
+        raise ValueError("Cannot visualize an empty point cloud.")
+
+    sampled = _sample_points_for_plot(points_world, maximum_points=maximum_points)
+
+    world_x = sampled[:, 0]
+    world_y = sampled[:, 1]
+    world_z = sampled[:, 2]
+
+    height = -world_y
+
+    figure, axis = plt.subplots(figsize=(12, 10))
+
+    scatter = axis.scatter(world_x, world_z, c=height, s=0.4, alpha=0.8, cmap="viridis", linewidths=0)
+    axis.set_title(title)
+    axis.set_xlabel("World x — right (m)")
+    axis.set_ylabel("World z — forward (m)")
+    axis.set_aspect("equal", adjustable="box")
+    axis.grid(True, alpha=0.2)
+
+    colorbar = figure.colorbar(scatter, ax=axis)
+    colorbar.set_label("Approximate height, -world y (m)")
+
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=200)
+    plt.close(figure)
+
+def plot_world_3d(points_world, output_path, title, maximum_points = 150_000):
+    """
+    Save a sampled 3D visualization of the reconstructed map.
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    points_world = np.asarray(points_world)
+
+    if points_world.ndim != 2 or points_world.shape[1] != 4:
+        raise ValueError(f"points_world must have shape (N, 4), but received {points_world.shape}.")
+
+    if points_world.shape[0] == 0:
+        raise ValueError("Cannot visualize an empty point cloud.")
+
+    sampled = _sample_points_for_plot(points_world, maximum_points=maximum_points)
+
+    world_x = sampled[:, 0]
+    world_z = sampled[:, 2]
+    height = -sampled[:, 1]
+
+    figure = plt.figure(figsize=(14, 10))
+    axis = figure.add_subplot(111, projection="3d")
+
+    scatter = axis.scatter(world_x, world_z, height, c=height, s=0.3, alpha=0.7, cmap="viridis", linewidths=0)
+
+    axis.set_title(title)
+    axis.set_xlabel("World x — right (m)")
+    axis.set_ylabel("World z — forward (m)")
+    axis.set_zlabel("Height, -world y (m)")
+
+    colorbar = figure.colorbar(scatter, ax=axis, shrink=0.7, pad=0.1)
+    colorbar.set_label("Approximate height (m)")
+
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=200)
+    plt.close(figure)

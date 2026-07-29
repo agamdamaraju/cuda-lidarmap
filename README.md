@@ -84,3 +84,55 @@ KITTI Velodyne scans use the following convention:
 - `results/lidar_sequence_summary_00.txt`
 
 The LiDAR points remain in the local Velodyne coordinate frame during Part 2. Calibration and transformation into a common world coordinate system are implemented in **Part 3**.
+
+## Part 3: Coordinate Transforms and Multi-Frame Reconstruction
+
+Part 3 transforms individual KITTI Velodyne scans into a shared world coordinate system and combines them into a multi-frame 3D reconstruction.
+
+### Features
+
+- Loads and validates KITTI Velodyne-to-camera calibration
+- Converts calibration matrices into homogeneous `4 × 4` transforms
+- Transforms LiDAR points from the Velodyne frame into the reference camera frame
+- Applies frame-specific KITTI ground-truth poses
+- Preserves point reflectance during coordinate transformation
+- Validates transformations using forward-and-inverse round trips
+- Accumulates multiple LiDAR scans in a shared world coordinate system
+- Applies voxel-grid downsampling to reduce redundant points
+- Exports the reconstructed map as a PLY point cloud
+- Generates world-frame BEV and 3D visualizations
+- Saves per-frame and aggregate reconstruction statistics
+
+### Transformation Chain
+
+For every LiDAR point:
+
+\[
+\mathbf{p}_{world}
+=
+\mathbf{T}_{world\leftarrow camera}
+\mathbf{T}_{camera\leftarrow velodyne}
+\mathbf{p}_{velodyne}
+\]
+
+The KITTI pose places the reference camera in the world frame, while the calibration matrix accounts for the rotation and translation between the Velodyne sensor and the camera.
+
+### Sample Reconstruction
+
+#### Bird's-Eye View
+
+![KITTI sequence 00 multi-frame reconstruction](results/reconstruction_00_frames_000000_000099_bev.png)
+
+#### 3D Reconstruction
+
+![KITTI sequence 00 3D reconstruction](results/reconstruction_00_frames_000000_000099_3d.png)
+
+### Generated Files
+
+- `results/reconstruction_00_frames_000000_000099.ply`
+- `results/reconstruction_00_frames_000000_000099_bev.png`
+- `results/reconstruction_00_frames_000000_000099_3d.png`
+- `results/reconstruction_statistics_00.csv`
+- `results/reconstruction_summary_00.txt`
+
+Dynamic vehicles and pedestrians are not removed during Part 3. Static and dynamic scene separation is implemented in Part 4.

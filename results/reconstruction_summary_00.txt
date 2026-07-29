@@ -1,0 +1,14 @@
+KITTI sequence: 00
+First frame: 000000
+Last frame: 000095
+Processed frames: 20
+Accumulated ROI points: 2107760
+Downsampled points: 536275
+Voxel size: 0.100 m
+Point reduction: 74.56%
+Maximum transform round-trip error: 2.278265078814e-05
+
+World-coordinate bounds:
+x: [-46.560, 39.009] m
+y: [-7.651, 2.902] m
+z: [-10.296, 160.614] m
