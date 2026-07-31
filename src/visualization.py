@@ -134,3 +134,44 @@ def plot_world_3d(points_world, output_path, title, maximum_points = 150_000):
     figure.tight_layout()
     figure.savefig(output_path, dpi=200)
     plt.close(figure)
+
+def plot_static_dynamic_bev(static_points, dynamic_points, output_path, title, maximum_static_points = 250_000, maximum_dynamic_points = 100_000):
+    """
+    Plot static and dynamic/transient points in one world-frame BEV.
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    static_points = np.asarray(static_points)
+    dynamic_points = np.asarray(dynamic_points)
+
+    if (static_points.ndim != 2 or static_points.shape[1] != 4):
+        raise ValueError("static_points must have shape (N, 4).")
+
+    if (dynamic_points.ndim != 2 or dynamic_points.shape[1] != 4):
+        raise ValueError("dynamic_points must have shape (N, 4).")
+
+    if (static_points.shape[0] == 0 and dynamic_points.shape[0] == 0):
+        raise ValueError("Cannot plot two empty point clouds.")
+
+    sampled_static = _sample_points_for_plot(static_points, maximum_points=maximum_static_points)
+    sampled_dynamic = _sample_points_for_plot(dynamic_points, maximum_points=maximum_dynamic_points)
+
+    figure, axis = plt.subplots(figsize=(12, 10))
+
+    if sampled_static.shape[0] > 0:
+        axis.scatter(sampled_static[:, 0], sampled_static[:, 2], s=0.35, alpha=0.45, label="Static", linewidths=0)
+
+    if sampled_dynamic.shape[0] > 0:
+        axis.scatter(sampled_dynamic[:, 0], sampled_dynamic[:, 2], s=1.0, alpha=0.75, label="Dynamic / transient", linewidths=0)
+
+    axis.set_title(title)
+    axis.set_xlabel("World x — right (m)")
+    axis.set_ylabel("World z — forward (m)")
+    axis.set_aspect("equal", adjustable="box")
+    axis.grid(True, alpha=0.2)
+    axis.legend()
+
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=200)
+    plt.close(figure)

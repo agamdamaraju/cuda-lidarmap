@@ -1,0 +1,22 @@
+KITTI sequence: 00
+First frame: 000000
+Last frame: 000099
+Processed frames: 100
+Temporal voxel size: 0.200 m
+Minimum static observations: 4
+Minimum static frame span: 3
+Neighborhood radius: 1
+Total temporal voxels: 294071
+Directly static voxels: 142498
+
+Raw static points: 10410746
+Raw dynamic/transient points: 130697
+Static percentage: 98.76%
+Dynamic/transient percentage: 1.24%
+Final static points: 1023048
+Final dynamic points: 88778
+
+Static-map world bounds:
+x: [-46.625, 38.566] m
+y: [-6.980, 2.957] m
+z: [-8.187, 160.186] m

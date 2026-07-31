@@ -136,3 +136,127 @@ The KITTI pose places the reference camera in the world frame, while the calibra
 - `results/reconstruction_summary_00.txt`
 
 Dynamic vehicles and pedestrians are not removed during Part 3. Static and dynamic scene separation is implemented in Part 4.
+
+## Part 4: Temporal Static–Dynamic Scene Separation
+
+Part 4 extends the global LiDAR reconstruction pipeline with temporal voxel consistency analysis. Points from multiple frames are transformed into the world coordinate system, grouped into fixed-size voxels, and evaluated according to how consistently each voxel is occupied over time.
+
+Voxels observed across enough distinct frames and over a sufficient temporal span are treated as persistent static structure. Low-persistence observations are exported separately as dynamic or transient scene content.
+
+### Features
+
+- Builds a temporal occupancy map from world-coordinate LiDAR scans
+- Counts each occupied voxel at most once per frame
+- Tracks voxel observation count, first frame, last frame, and temporal span
+- Uses configurable persistence thresholds for static-scene classification
+- Searches neighboring voxels to tolerate LiDAR noise and voxel-boundary variation
+- Performs two-pass processing:
+  1. Builds the temporal voxel map
+  2. Classifies points using the completed temporal history
+- Separates persistent static points from dynamic or transient observations
+- Applies independent voxel-grid downsampling to both output point clouds
+- Exports static and dynamic/transient maps as PLY files
+- Generates separate and combined bird's-eye-view visualizations
+- Saves temporal voxel statistics and an aggregate classification summary
+
+### Temporal Classification Configuration
+
+The 100-frame reconstruction used:
+
+| Parameter | Value |
+|-----------|------:|
+| Sequence | `00` |
+| Frames | `000000–000099` |
+| Frames processed | 100 |
+| Frame stride | 1 |
+| Temporal voxel size | 0.20 m |
+| Minimum static observations | 4 frames |
+| Minimum static frame span | 3 frames |
+| Neighborhood radius | 1 voxel |
+| Output voxel size | 0.10 m |
+
+### Results
+
+For the first 100 frames of KITTI odometry sequence `00`:
+
+| Metric | Value |
+|--------|------:|
+| Temporal voxels created | 294,071 |
+| Static points before output downsampling | 10,410,746 |
+| Dynamic/transient points before output downsampling | 130,697 |
+| Total classified points | 10,541,443 |
+| Static classification percentage | 98.76% |
+| Dynamic/transient classification percentage | 1.24% |
+| Static points after downsampling | 1,023,048 |
+| Dynamic/transient points after downsampling | 88,778 |
+
+The large static proportion is expected because most LiDAR returns in the selected sequence correspond to persistent road surfaces, buildings, vegetation, poles, and other stationary infrastructure.
+
+#### Persistent Static Map
+
+![KITTI sequence 00 persistent static map](results/static_map_00_frames_000000_000099_bev.png)
+
+This visualization contains points whose voxels received sufficient temporal support across the selected frames.
+
+#### Dynamic and Transient Observations
+
+![KITTI sequence 00 dynamic and transient observations](results/dynamic_points_00_frames_000000_000099_bev.png)
+
+This output contains low-persistence observations. These may include moving vehicles or pedestrians, but they can also include distant, occluded, newly visible, or briefly observed static surfaces.
+
+#### Combined Static–Dynamic Visualization
+
+![KITTI sequence 00 combined static and dynamic visualization](results/static_dynamic_00_frames_000000_000099_bev.png)
+
+The combined visualization makes it possible to compare persistent map structure against low-persistence scene content in the same world-coordinate view.
+
+### Two-Pass Processing
+
+Part 4 uses two passes over the selected point clouds.
+
+#### Pass 1: Temporal-map construction
+
+Each LiDAR scan is:
+
+1. Loaded from its Velodyne binary file
+2. Filtered using the configured region of interest
+3. Transformed into the shared world coordinate system
+4. Converted into temporal voxel indices
+5. Added to the voxel observation history
+
+At the end of the first pass, the system has recorded how often and over what frame span each world-space voxel was observed.
+
+#### Pass 2: Point classification
+
+Each world-coordinate point is then classified using the completed temporal map:
+
+- A point is considered static when its voxel, or a nearby voxel, satisfies the temporal persistence criteria.
+- Otherwise, it is classified as dynamic or transient.
+
+The classified point clouds are accumulated across all selected frames and downsampled before export.
+
+### Important Limitation
+
+This method detects temporal persistence rather than semantic object motion. It does not identify object classes or explicitly estimate object velocity.
+
+As a result, the dynamic/transient output may contain:
+
+- Moving vehicles
+- Pedestrians or cyclists
+- Distant static geometry
+- Occluded surfaces
+- Newly visible structures
+- Points near the beginning and end of the selected frame range
+- Static surfaces affected by pose error, sensor noise, or voxel boundaries
+
+The output should therefore be described as a **dynamic/transient classification baseline**, not as perfect moving-object detection.
+
+### Generated Files
+
+- `results/static_map_00_frames_000000_000099.ply`
+- `results/dynamic_points_00_frames_000000_000099.ply`
+- `results/static_map_00_frames_000000_000099_bev.png`
+- `results/dynamic_points_00_frames_000000_000099_bev.png`
+- `results/static_dynamic_00_frames_000000_000099_bev.png`
+- `results/temporal_voxel_statistics_00.csv`
+- `results/static_dynamic_summary_00.txt`
