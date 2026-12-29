@@ -107,13 +107,9 @@ Part 3 transforms individual KITTI Velodyne scans into a shared world coordinate
 
 For every LiDAR point:
 
-\[
-\mathbf{p}_{world}
-=
-\mathbf{T}_{world\leftarrow camera}
-\mathbf{T}_{camera\leftarrow velodyne}
-\mathbf{p}_{velodyne}
-\]
+$$
+\mathbf{p}_{\text{world}} = \mathbf{T}_{\text{world}\leftarrow\text{camera}}\mathbf{T}_{\text{camera}\leftarrow\text{velodyne}}\mathbf{p}_{\text{velodyne}}
+$$
 
 The KITTI pose places the reference camera in the world frame, while the calibration matrix accounts for the rotation and translation between the Velodyne sensor and the camera.
 
